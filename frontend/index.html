@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Voice Translator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=4">
+</head>
+<body>
+  <header>
+    <div class="header-left">
+      <div class="logo-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+          <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+          <line x1="12" x2="12" y1="19" y2="22"/>
+        </svg>
+      </div>
+      <h1>Voice Translator</h1>
+    </div>
+    <div class="pills">
+      <span id="server" class="pill bad">
+        <span class="status-dot"></span>
+        <span class="pill-text">Server disconnected</span>
+      </span>
+      <span id="device" class="pill bad">
+        <span class="status-dot"></span>
+        <span class="pill-text">ESP32 not connected</span>
+      </span>
+    </div>
+  </header>
+
+  <main>
+    <section class="card controls">
+      <div class="control-group">
+        <label>Speech language</label>
+        <div class="static-value">
+          <span>English</span>
+          <span class="fixed-tag">Fixed</span>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <label for="target-trigger">Translate to</label>
+        <div class="custom-select-wrapper" id="target-wrapper">
+          <select id="target" class="sr-only"></select>
+          <button type="button" class="custom-select-trigger" id="target-trigger" aria-haspopup="listbox" aria-expanded="false">
+            <span class="custom-select-value">Tamil (தமிழ்)</span>
+            <svg class="chevron-icon" viewBox="0 0 20 20" fill="currentColor">
+              <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+            </svg>
+          </button>
+          <div class="custom-select-dropdown" id="target-dropdown" role="listbox"></div>
+        </div>
+      </div>
+
+      <div class="control-group auto-play-group">
+        <label class="check-toggle">
+          <input type="checkbox" id="autoplay" checked>
+          <span class="toggle-switch"></span>
+          <span class="toggle-label">Auto-play</span>
+        </label>
+      </div>
+    </section>
+
+    <div class="status-bar" id="status-bar">
+      <span class="status-pulse-indicator"></span>
+      <p id="status" class="status">Waiting for audio…</p>
+      <button id="retry-btn" class="retry-btn" type="button" style="display:none">
+        <svg class="retry-icon" viewBox="0 0 20 20" fill="currentColor">
+          <path fill-rule="evenodd" d="M15.312 11.424a5.5 5.5 0 01-9.201 2.466l-.312-.311h2.451a.75.75 0 000-1.5H4.5a.75.75 0 00-.75.75v3.75a.75.75 0 001.5 0v-2.07l.487.487a7 7 0 0011.838-3.136.75.75 0 00-1.263-.436zm-10.624-2.848a5.5 5.5 0 019.201-2.466l.312.311H11.75a.75.75 0 000 1.5h3.75a.75.75 0 00.75-.75V3.421a.75.75 0 00-1.5 0v2.07l-.487-.487A7 7 0 002.425 8.14a.75.75 0 101.263.436z" clip-rule="evenodd" />
+        </svg>
+        Retry
+      </button>
+    </div>
+
+    <div class="grid">
+      <section class="card speech-card">
+        <div class="card-header">
+          <h2>Original</h2>
+          <span class="badge">English</span>
+        </div>
+        <p id="original" class="text">—</p>
+      </section>
+      <section class="card speech-card">
+        <div class="card-header">
+          <h2>Translation</h2>
+          <span class="badge accent" id="target-lang-badge">Target</span>
+        </div>
+        <p id="translated" class="text">—</p>
+      </section>
+    </div>
+
+    <section class="card buttons">
+      <button id="play" class="btn btn-primary">
+        <svg class="btn-icon" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M8 5v14l11-7z"/>
+        </svg>
+        Play
+      </button>
+      <button id="pause" class="btn btn-secondary">
+        <svg class="btn-icon" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+        </svg>
+        Pause
+      </button>
+      <button id="stop" class="btn btn-secondary">
+        <svg class="btn-icon" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M6 6h12v12H6z"/>
+        </svg>
+        Stop
+      </button>
+      <button id="replay" class="btn btn-secondary">
+        <svg class="btn-icon" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/>
+        </svg>
+        Replay
+      </button>
+      <label class="btn btn-secondary file-upload-btn">
+        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="17 8 12 3 7 8"/>
+          <line x1="12" y1="3" x2="12" y2="15"/>
+        </svg>
+        Test with audio file
+        <input type="file" id="file" accept="audio/*" hidden>
+      </label>
+    </section>
+
+    <section class="card history-card">
+      <div class="card-header">
+        <h2>History</h2>
+        <span class="history-count" id="history-count">0 items</span>
+      </div>
+      <ul id="history"><li class="empty">No translations yet.</li></ul>
+    </section>
+  </main>
+
+  <script src="app.js?v=4"></script>
+</body>
+</html>

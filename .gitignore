@@ -1,0 +1,25 @@
+# Virtual Environment
+venv/
+env/
+.venv/
+
+# Byte-compiled / optimized files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Environment configuration
+.env
+
+# Generated audio and temporary uploads
+backend/generated/*
+!backend/generated/.gitkeep
+backend/uploads/*
+!backend/uploads/.gitkeep
+
+# Testing / Playwright artifacts
+.playwright-mcp/
+
+# OS metadata
+.DS_Store
+Thumbs.db
